@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyfall for macOS</title>
+<meta name="description" content="A local-first computer-use agent for macOS. Say or type what you want; Skyfall reads the screen, plans on your Mac and shows you the next action.">
+<link rel="canonical" href="https://skyfallmac.github.io/">
+<link rel="icon" type="image/png" href="media/icon.png">
+<meta name="theme-color" content="#020a26">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skyfall">
+<meta property="og:description" content="A local-first computer-use agent for macOS.">
+<meta property="og:url" content="https://skyfallmac.github.io/">
+<meta property="og:image" content="https://skyfallmac.github.io/media/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* Colours come from the app's mark (SkyfallMark.swift) and its icon. */
+:root{
+  color-scheme:dark;
+  --night:#020a26; --navy:#07133a; --plum:#21105b;
+  --cyan:#24c9ff; --indigo:#526cff; --violet:#b33cff;
+  --ink:#fff; --soft:#c9d5ff; --action:#0a6cff;
+  --sky:#cfe0fd; --lilac:#e0d7fb; --dusk:#0b1540; --dusk-soft:#38446f;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--night);color:var(--ink);overflow-x:clip;
+  font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+h1,h2{font-weight:650;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(32px,4.2vw,50px)}
+h3{font-size:20px;line-height:1.3;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.in{max-width:1160px;margin-inline:auto}
+.lead{color:var(--soft);font-size:clamp(18px,1.7vw,21px);max-width:36em;margin-top:18px;text-wrap:pretty}
+.note{color:var(--soft);font-size:14px;max-width:68em}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--night)}
+
+nav{display:flex;align-items:center;gap:4px 26px;flex-wrap:wrap;padding-block:14px}
+nav a{text-decoration:none;color:var(--soft);min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+nav a:hover{color:#fff}
+nav .home{margin-right:auto;color:#fff;font-weight:650;font-size:19px;gap:8px}
+nav img{width:40px;height:40px}
+
+.hero{padding:0 max(5vw,16px) clamp(56px,7vw,96px);
+  background:radial-gradient(70% 60% at 50% 72%,#0c2a75 0,transparent 100%),linear-gradient(var(--night),var(--navy))}
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding-block:clamp(24px,3.5vw,48px) clamp(28px,3vw,44px)}
+.intro .lead{margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;background:var(--action);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:17px;font-family:inherit;cursor:pointer}
+.btn:hover{background:#0059e0}
+.intro .note{margin-top:14px}
+.film{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px #526cff66,0 30px 90px #00041a}
+.film .btn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);background:#fff;color:var(--dusk);white-space:nowrap}
+.film .btn:hover{background:var(--sky)}
+
+.demo{color:var(--dusk);background:linear-gradient(135deg,var(--sky),var(--lilac));position:relative;isolation:isolate}
+.demo .lead,.demo .note{color:var(--dusk-soft)}
+.demo>svg{position:absolute;inset:auto 0 0;width:100%;height:46%;z-index:-1}
+.demo :focus-visible{outline-color:var(--action)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:center;margin-top:40px}
+.stage video{border-radius:16px;box-shadow:0 24px 60px #2a2f7a55}
+.says{list-style:none;display:grid;gap:4px}
+.says button{all:unset;box-sizing:border-box;width:100%;min-height:46px;padding:9px 14px;border-radius:14px;cursor:pointer;font-weight:550;line-height:1.35}
+.says button:hover{background:#ffffff80}
+.says button:focus-visible{outline:3px solid var(--action)}
+.says [aria-current]{background:#fff}
+.demo .note{margin-top:26px;color:var(--dusk)}
+
+.how{background:linear-gradient(160deg,var(--navy),var(--plum))}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:52px}
+.steps li{position:relative;padding:44px 28px 0 0}
+.steps li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:#34c759;z-index:1}
+.steps li::after{content:"";position:absolute;left:0;right:0;top:11px;height:4px;background:#34c759}
+.steps li:last-child::after{display:none}
+.steps li:last-child::before{background:var(--plum);box-shadow:0 0 0 4px #3d9bff;}
+.steps p,.keeps dd{color:var(--soft);margin-top:6px}
+.keeps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:72px;padding-top:36px;border-top:1px solid #c9d5ff40}
+.keeps dt{font-size:20px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+
+.speed{background:var(--night)}
+.fast{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px 72px;align-items:start}
+.big{font-size:clamp(72px,10vw,124px);font-weight:650;letter-spacing:-.05em;line-height:1;margin-top:36px;white-space:nowrap}
+.big+p{color:var(--soft);margin-top:10px;max-width:22em}
+.bars{display:grid;gap:22px}
+.bars h3{margin-bottom:2px}
+.row b{display:block;font-weight:600;margin-bottom:5px}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;line-height:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar i{flex:none;height:16px;min-width:3px;border-radius:3px;width:calc((100% - 160px)*var(--v)/1660);background:#6673a8}
+.bar.us i{background:var(--cyan)}
+.bar.us{color:#fff}.bar{color:var(--soft)}
+.speed .in>.note{margin-top:40px}
+
+.get{background:radial-gradient(80% 120% at 50% 120%,#5b2bd0 0,transparent 70%),linear-gradient(var(--night),var(--navy))}
+.get .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:start}
+.get .btn{margin:28px 22px 0 0}
+.get .btn+a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;white-space:nowrap}
+.get ul{list-style:none}
+.get li{padding:14px 0;border-bottom:1px solid #c9d5ff33}
+.get li:first-child{padding-top:0}
+.alpha{margin-top:26px;color:var(--soft)}
+.alpha strong{color:#fff}
+footer{background:var(--navy);padding:36px max(5vw,16px);font-size:14px;color:var(--soft)}
+footer p+p{margin-top:10px}
+footer nav{padding:0 0 12px}
+
+@media(max-width:900px){
+  .intro,.stage,.fast,.get .in{grid-template-columns:minmax(0,1fr)}
+  .keeps{grid-template-columns:minmax(0,1fr);gap:24px}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps li{padding:0 0 30px 40px}
+  .steps li::before{top:5px}
+  .steps li::after{left:6px;right:auto;top:10px;width:4px;height:100%}
+}
+@media(max-width:560px){
+  header nav a:not(.home):not(.gh){display:none}
+  .film{border-radius:14px}
+  .film .btn{min-height:44px;font-size:15px;padding:0 18px;bottom:7%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <nav aria-label="Main">
+    <a class="home" href="#"><img src="media/icon.png" alt="" width="40" height="40">Skyfall</a>
+    <a href="#demo">Demo</a><a href="#how">How it works</a><a href="#speed">Speed</a>
+    <a class="gh" href="https://github.com/PycKamil/skyfall">GitHub</a>
+  </nav>
+  <div class="intro">
+    <h1>Tell your Mac what to do.</h1>
+    <div>
+      <p class="lead">Skyfall is a computer-use agent that lives in your menu bar. It reads the screen, plans on your Mac and shows you the next action.</p>
+      <a class="btn" href="https://github.com/PycKamil/skyfall/releases/latest">Download for macOS</a>
+      <p class="note">Free and open source. Alpha. Needs Apple silicon and macOS 27 or later.</p>
+    </div>
+  </div>
+  <div class="film">
+    <video id="film" controls playsinline preload="none" poster="media/launch-film.jpg" width="1920" height="1080" aria-label="Skyfall launch film">
+      <source src="media/launch-film.mp4" type="video/mp4">
+      <a href="media/launch-film.mp4">Watch the launch film</a>
+    </video>
+    <button class="btn" id="play" type="button" hidden>Play the film, 27 seconds</button>
+  </div>
+</div></header>
+
+<main>
+<section class="band demo" id="demo">
+  <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#a9cdfb" d="M0 150C220 20 420 30 660 130S1140 220 1440 60V400H0Z"/>
+    <path fill="#a9b0fa" d="M0 250C260 260 380 120 640 150S1080 330 1440 210V400H0Z"/>
+    <path fill="#c0a6f8" d="M0 300C240 220 460 330 740 310S1200 230 1440 320V400H0Z"/>
+  </svg>
+  <div class="in">
+    <h2>Seven spoken requests, start to finish</h2>
+    <p class="lead">A screen recording of Skyfall in live mode, from an empty desktop to a tumbler in the cart. Pick a request to jump to it.</p>
+    <div class="stage">
+      <video id="voice" controls playsinline preload="none" poster="media/voice-demo.jpg" width="1920" height="1080" aria-label="Screen recording of the Skyfall voice demo">
+        <source src="media/voice-demo.mp4" type="video/mp4">
+        <a href="media/voice-demo.mp4">Watch the voice demo</a>
+      </video>
+      <ol class="says" id="says">
+        <li><button type="button" data-t="1">“Open system settings”</button></li>
+        <li><button type="button" data-t="5.5">“Go to appearance”</button></li>
+        <li><button type="button" data-t="10">“Click dark instead of light”</button></li>
+        <li><button type="button" data-t="15.5">“Add water the lawn to my reminders”</button></li>
+        <li><button type="button" data-t="21">“Open Amazon.com”</button></li>
+        <li><button type="button" data-t="28.5">“Search for coffee mugs”</button></li>
+        <li><button type="button" data-t="35">“Add the Yeti tumbler to the cart”</button></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band how" id="how"><div class="in">
+  <h2>It shows you the action before it takes one</h2>
+  <p class="lead">Simple requests are answered by rules, with no model at all. The rest go to a Gemma 4 E2B model tuned for Skyfall, running on your Mac.</p>
+  <ol class="steps">
+    <li><h3>You ask</h3><p>Speak or type. Speech is turned into text on the Mac.</p></li>
+    <li><h3>It reads the screen</h3><p>Through the accessibility tree first, and a screenshot when a control isn’t in it.</p></li>
+    <li><h3>It picks a step</h3><p>Click, type, press, scroll or open. If it isn’t sure, it asks you.</p></li>
+    <li><h3>You see the action</h3><p>Preview mode stops here. In live mode Skyfall acts, looks again and plans the next step.</p></li>
+  </ol>
+  <dl class="keeps">
+    <div><dt>Your screen stays on your Mac</dt><dd>Frames, prompts, transcripts and logs are never sent to a hosted model. Only the model downloads need the internet.</dd></div>
+    <div><dt>Preview is the default</dt><dd>Nothing is clicked or typed until you turn on live mode yourself.</dd></div>
+    <div><dt>Some actions always ask</dt><dd>Deleting, submitting and other irreversible steps need your confirmation, even in live mode.</dd></div>
+  </dl>
+</div></section>
+
+<section class="band speed" id="speed"><div class="in">
+  <div class="fast">
+    <div>
+      <h2>Your last word to its next move</h2>
+      <p class="big">336 ms</p>
+      <p>Median time from the end of speech to the proposed action, on an Apple M4 Pro.</p>
+    </div>
+    <div class="bars">
+      <div><h3>Time to first action, without speech</h3><p class="note">Median. Shorter is faster.</p></div>
+      <div class="row"><b>Search</b>
+        <div class="bar us"><i style="--v:1"></i>Skyfall, under 1 ms</div>
+        <div class="bar"><i style="--v:1194"></i>Cloud agent, 1,194 ms</div></div>
+      <div class="row"><b>Click something on screen</b>
+        <div class="bar us"><i style="--v:1154"></i>Skyfall, 1,154 ms</div>
+        <div class="bar"><i style="--v:1660"></i>Cloud agent, 1,660 ms</div></div>
+      <div class="row"><b>Open the find bar</b>
+        <div class="bar us"><i style="--v:1"></i>Skyfall, under 1 ms</div>
+        <div class="bar"><i style="--v:1170"></i>Cloud agent, 1,170 ms</div></div>
+      <div class="row"><b>Scroll down</b>
+        <div class="bar us"><i style="--v:1"></i>Skyfall, under 1 ms</div>
+        <div class="bar"><i style="--v:6"></i>Cloud agent, 6 ms</div></div>
+    </div>
+  </div>
+  <p class="note">An indication, not a head-to-head race. Skyfall: real local model in preview mode, 30 runs on an M4 Pro, timed from the parsed screen. Cloud agent: a leading open-source agent’s own published benchmark, 20 runs on an M1 Pro with a simulated app and replayed model delays. For search, Skyfall opens a results page by rule while the cloud agent types into a field. Written answers are slower on Skyfall: 2.0 s for the full answer, against 1.2 s to the cloud agent’s first text. <a href="https://github.com/PycKamil/skyfall/blob/main/bench/results/RESULTS.md#how-these-differ">How the two differ</a></p>
+</div></section>
+
+<section class="band get" id="get"><div class="in">
+  <div>
+    <h2>Try it on your Mac</h2>
+    <a class="btn" href="https://github.com/PycKamil/skyfall/releases/latest">Download for macOS</a>
+    <a href="https://github.com/PycKamil/skyfall#building-and-running">Build from source</a>
+    <p class="alpha"><strong>Skyfall is alpha software.</strong> Expect bugs, wrong actions and breaking changes. Live mode clicks and types for real, so stay in preview for anything you can’t afford to lose.</p>
+  </div>
+  <ul>
+    <li>Apple silicon Mac with macOS 27 or later</li>
+    <li>3.2 GB for the model, downloaded during setup</li>
+    <li>About 500 MB more if you want the recommended voice model</li>
+    <li>Accessibility and Screen Recording permissions, plus the microphone for voice</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <nav aria-label="Project">
+    <a class="home" href="#"><img src="media/icon.png" alt="" width="40" height="40">Skyfall</a>
+    <a href="https://github.com/PycKamil/skyfall">Source</a>
+    <a href="https://github.com/PycKamil/skyfall/issues">Issues</a>
+    <a href="https://github.com/PycKamil/skyfall/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/PycKamil/skyfall/blob/main/LICENSE">License</a>
+  </nav>
+  <p>Launch film: a staged reconstruction with a synthetic voice; the apps, pages and shop in it are invented. Music: “Master Key” by <a href="https://1000handz.com">1000 Handz</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, from the <a href="https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/master-key/">Free Music Archive</a>; excerpt edited to picture, faded and mixed with voice and effects.</p>
+  <p>Skyfall is an independent project, not affiliated with Apple, Google, Amazon or the brands shown in the demo.</p>
+</div></footer>
+
+<script>
+{
+  const film = document.getElementById('film'), play = document.getElementById('play');
+  const voice = document.getElementById('voice');
+  const says = [...document.querySelectorAll('#says button')];
+
+  // The big button stands in for the native controls until the first play.
+  film.controls = false;
+  play.hidden = false;
+  play.onclick = () => film.play();
+  film.addEventListener('play', () => { play.hidden = true; film.controls = true; voice.pause(); });
+  voice.addEventListener('play', () => film.pause());
+
+  const seek = t => { voice.currentTime = t; voice.play(); };
+  says.forEach(b => b.onclick = () => {
+    const t = +b.dataset.t;
+    if (voice.readyState) return seek(t);
+    voice.addEventListener('loadedmetadata', () => seek(t), { once: true });
+    voice.load();
+  });
+  voice.addEventListener('timeupdate', () => {
+    const now = says.findLast(b => +b.dataset.t <= voice.currentTime + .05);
+    says.forEach(b => b === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  });
+}
+</script>
+</body>
+</html>
